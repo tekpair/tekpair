@@ -1,3 +1,0 @@
-[functions.residential]
-# Staff JWTs, Square signatures and the scheduler key are checked in the function.
-verify_jwt = false
