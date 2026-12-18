@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Home visits | Tekpair staff</title>
+  <link rel="icon" href="/logo-icon.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="admin.css">
+  <script type="module" src="admin.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar wrap">
+      <a class="brand" href="/"><img src="/logo-icon.svg" width="29" height="29" alt="">TEKPAIR</a>
+      <span>Staff</span>
+      <button id="logout" class="quiet" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to access the staff panel.</noscript>
+    <form id="login" class="panel stack" method="post" hidden>
+      <h1>Staff sign in</h1>
+      <label>Work email<input type="email" name="email" autocomplete="username" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in</button>
+      <p role="alert"></p>
+    </form>
+
+    <section id="visits" hidden>
+      <div class="row heading">
+        <h1>Home visits</h1>
+        <div class="row">
+          <button id="refresh" class="quiet">Refresh</button>
+          <button id="new">+ New visit</button>
+        </div>
+      </div>
+      <form id="filters" role="search">
+        <input type="search" name="search" aria-label="Search visits" placeholder="Customer, address, service or reference">
+        <select name="status" aria-label="Filter visits by status"><option value="">All statuses</option></select>
+        <input type="date" name="date" aria-label="Visit date in Eastern time">
+        <button type="reset" class="quiet">Clear</button>
+      </form>
+      <div class="row heading subtitle">
+        <span id="count" aria-live="polite"></span><span>Eastern time</span>
+      </div>
+      <p role="alert"></p>
+      <p role="status"></p>
+      <div class="panel">
+        <div class="visit columns" aria-hidden="true">
+          <span>Appointment</span><span>Customer</span><span>Service</span><span>Status</span><span>Deposit</span>
+        </div>
+        <div id="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="detail" aria-labelledby="name">
+    <div class="row heading">
+      <div>
+        <p id="reference" class="eyebrow"></p>
+        <h2 id="name"></h2>
+      </div>
+      <button class="quiet close" autofocus>Close</button>
+    </div>
+    <div class="split">
+      <section>
+        <h3>Visit details</h3>
+        <dl id="info"></dl>
+        <button type="button" class="quiet" id="attachment"></button>
+        <img id="photo" hidden alt="Customer's device or error message">
+      </section>
+      <section>
+        <h3>Pricing &amp; payment</h3>
+        <dl id="cost"></dl>
+        <dl id="square"></dl>
+        <a id="invoice" target="_blank" rel="noopener noreferrer">View Square invoice</a>
+      </section>
+    </div>
+    <section id="controls">
+      <h3>Manage visit</h3>
+      <div class="row" id="actions"></div>
+      <form id="change" class="stack" hidden>
+        <fieldset id="reschedule" class="stack">
+          <div class="pair">
+            <label>New date<input type="date" name="date" required></label>
+            <label>Available start (ET)<select name="time" required></select></label>
+          </div>
+          <label class="check"><input type="checkbox" name="permission" required>The customer approved the new time and estimate.</label>
+          <label class="check"><input type="checkbox" name="exception" required>I authorize an exception to transfer the deposit with less than 24 hours’ notice. I’ve documented the circumstances below.</label>
+        </fieldset>
+        <fieldset id="labor" class="stack">
+          <label>Total additional 30-minute increments
+            <input type="number" min="0" max="48" step="1" name="units" required>
+          </label>
+          <p>Each increment costs $42.50. Enter zero to remove additional labor.</p>
+          <label class="check"><input type="checkbox" name="approved" required>The customer gave prior verbal approval for the labor adjustment.</label>
+        </fieldset>
+        <fieldset id="cancel" class="stack">
+          <label>Cancellation type
+            <select name="kind" required>
+              <option value="">Choose a reason</option>
+              <option value="customer">Customer request</option>
+              <option value="tekpair">Cancelled by Tekpair</option>
+              <option value="no-show">No-show</option>
+            </select>
+          </label>
+          <p id="policy"></p>
+          <label class="check" hidden><input type="checkbox" name="refund">Refund the deposit as an exception. I’ve documented the reason below.</label>
+        </fieldset>
+        <div id="preview" aria-live="polite"></div>
+        <label>Reason<textarea name="reason" rows="2" maxlength="500" required></textarea></label>
+        <p id="notice"></p>
+        <div class="row"><button type="submit"></button><button id="discard" class="quiet" type="button">Discard</button></div>
+      </form>
+    </section>
+    <p role="alert"></p>
+    <section>
+      <h3>Activity</h3>
+      <ol id="history"></ol>
+    </section>
+  </dialog>
+
+  <dialog id="manual" aria-labelledby="new-title">
+    <div class="row heading">
+      <h2 id="new-title">New home visit</h2>
+      <button class="quiet close">Close</button>
+    </div>
+    <form class="stack" autocomplete="off">
+      <fieldset class="stack" id="fields">
+        <div class="pair">
+          <label>First name<input name="firstName" maxlength="80" required></label>
+          <label>Last name<input name="lastName" maxlength="80" required></label>
+          <label>Email<input name="email" type="email" maxlength="254" required></label>
+          <label>Phone<input name="phone" type="tel" maxlength="30" required></label>
+        </div>
+        <label>Residential address<input name="address" placeholder="Street, unit, city, state and ZIP" maxlength="300" required></label>
+        <div class="pair">
+          <label>Visit date<input type="date" name="date" required></label>
+          <label>Available start (ET)<select name="time" required></select></label>
+        </div>
+        <label>Category<select name="category" required><option value="">Choose a category</option></select></label>
+        <label>Service<select name="service" disabled required><option value="">Choose a category first</option></select></label>
+        <div class="pair">
+          <label>Brand &amp; model (optional)<input name="brand" maxlength="160"></label>
+          <label>Device count (optional)<input name="devices" type="number" min="1" max="99" step="1"></label>
+        </div>
+        <label>Issue (optional)<textarea name="description" rows="2" maxlength="3000" aria-describedby="privacy"></textarea></label>
+        <p id="privacy">Omit passwords, payment information and sensitive account details.</p>
+        <label>Promo code (optional)<input name="promo" maxlength="30"></label>
+      </fieldset>
+      <div id="quote" aria-live="polite" hidden></div>
+      <p>Sending an invitation approves this visit and holds the slot for up to 30 minutes. The customer receives an email to accept the <a href="/home-tech/terms/" target="_blank" rel="noopener">visit terms</a> and pay $35 through Square.</p>
+      <p role="alert"></p>
+      <div class="row">
+        <button type="submit">Review estimate</button>
+        <button class="quiet" type="button" id="edit" hidden>Edit details</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
